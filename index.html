@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O နဲ့ X</title>
+<meta name="claude:search" content="A two-player tic-tac-toe game (O and X) on a 3x3 board with a score counter and restart button. Built to run as a Telegram Mini App. Dark and light themes, mobile friendly.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2433;--cell:#e4e0d6;--x:#d6453d;--o:#1f7a8c;--line:#1d2433;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a28;--fg:#eef0f5;--cell:#222b40;--x:#ff7a70;--o:#5fd0e0;--line:#eef0f5}}
+:root[data-theme="dark"]{--bg:#141a28;--fg:#eef0f5;--cell:#222b40;--x:#ff7a70;--o:#5fd0e0;--line:#eef0f5}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:"Noto Sans Myanmar",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+h1{margin:0;font-size:1.5rem}
+#status{font-size:1.15rem;min-height:1.6em;font-weight:700}
+#score{display:flex;gap:28px;font-size:1.05rem}
+#score b{font-size:1.4rem}
+.x{color:var(--x)}.o{color:var(--o)}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(88vw,360px)}
+.cell{aspect-ratio:1;border:0;border-radius:14px;background:var(--cell);font:700 clamp(2.4rem,14vw,4rem)/1 "Noto Sans Myanmar",system-ui,sans-serif;cursor:pointer;color:var(--fg)}
+.cell:focus-visible,#reset:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.cell.win{outline:4px solid var(--line)}
+#reset{border:2px solid var(--fg);background:none;color:var(--fg);border-radius:999px;padding:10px 26px;font:700 1rem "Noto Sans Myanmar",system-ui,sans-serif;cursor:pointer}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<h1><span class="o">O</span> နဲ့ <span class="x">X</span></h1>
+<div id="score"><span class="x">X <b id="sx">0</b></span><span>သရေ <b id="sd">0</b></span><span class="o">O <b id="so">0</b></span></div>
+<div id="status"></div>
+<div id="board" role="grid" aria-label="O နဲ့ X ကစားခုံ"></div>
+<button id="reset">ပြန်စမယ်</button>
+<script>
+var tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){try{tg.ready();tg.expand();document.documentElement.dataset.theme=tg.colorScheme}catch(e){}}
+var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+var b,turn,over,score={X:0,O:0,D:0,first:'X'};
+var boardEl=document.getElementById('board'),st=document.getElementById('status');
+var cells=[];
+for(var i=0;i<9;i++){(function(i){var c=document.createElement('button');c.className='cell';c.setAttribute('aria-label','အကွက် '+(i+1));c.onclick=function(){play(i)};boardEl.appendChild(c);cells.push(c)})(i)}
+function say(){st.innerHTML='<span class="'+turn.toLowerCase()+'">'+turn+'</span> ရဲ့ အလှည့်'}
+function start(){b=Array(9).fill('');over=false;turn=score.first;cells.forEach(function(c){c.textContent='';c.className='cell'});say()}
+function play(i){
+ if(over||b[i])return;
+ b[i]=turn;cells[i].textContent=turn;cells[i].classList.add(turn.toLowerCase());
+ if(tg&&tg.HapticFeedback){try{tg.HapticFeedback.impactOccurred('light')}catch(e){}}
+ var w=L.find(function(l){return b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[0]]===b[l[2]]});
+ if(w){over=true;score[turn]++;w.forEach(function(k){cells[k].classList.add('win')});
+  st.innerHTML='<span class="'+turn.toLowerCase()+'">'+turn+'</span> အနိုင်ရပြီ!';}
+ else if(b.every(Boolean)){over=true;score.D++;st.textContent='သရေပါ'}
+ else{turn=turn==='X'?'O':'X';say()}
+ document.getElementById('sx').textContent=score.X;
+ document.getElementById('so').textContent=score.O;
+ document.getElementById('sd').textContent=score.D;
+}
+document.getElementById('reset').onclick=function(){score.first=score.first==='X'?'O':'X';start()};
+start();
+</script>
+</body>
+</html>
